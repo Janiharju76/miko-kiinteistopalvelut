@@ -1,0 +1,10 @@
+// Cloudflare Workers -asetukset: julkaistaan Astron staattinen build (dist/).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "miko-kiinteistopalvelut",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
