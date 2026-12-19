@@ -53,7 +53,7 @@ const { palvelu } = Astro.props;
   }
   .palvelukortti__kuva {
     position: relative;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--harmaa-100);
   }
@@ -129,5 +129,10 @@ const { palvelu } = Astro.props;
   }
   .palvelukortti:hover .palvelukortti__lisaa :global(svg) {
     transform: translateX(4px);
+  }
+  @media (min-width: 640px) {
+    .palvelukortti__kuva {
+      aspect-ratio: 4 / 3;
+    }
   }
 </style>

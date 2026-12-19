@@ -61,6 +61,13 @@ const { paivystys } = yritys.puhelimet;
       <a href="/yhteystiedot#tarjouspyynto" class="nappi nappi--ensisijainen paavalikko__cta">
         Pyydä tarjous
       </a>
+      <a href={`tel:${paivystys.tel}`} class="paavalikko__puhelin">
+        <Ikoni nimi="puhelin" koko={22} />
+        <span>
+          <small>Päivystys 24/7</small>
+          {paivystys.numero}
+        </span>
+      </a>
     </nav>
 
     <button
@@ -70,7 +77,7 @@ const { paivystys } = yritys.puhelimet;
       aria-controls="paavalikko"
       data-valikkonappi
     >
-      <span class="visually-hidden">Avaa valikko</span>
+      <span class="visually-hidden" data-valikkoteksti>Avaa valikko</span>
       <Ikoni nimi="valikko" class="valikkonappi__auki" />
       <Ikoni nimi="sulje" class="valikkonappi__kiinni" />
     </button>
@@ -80,20 +87,26 @@ const { paivystys } = yritys.puhelimet;
 <script>
   const nappi = document.querySelector<HTMLButtonElement>('[data-valikkonappi]');
   const valikko = document.querySelector<HTMLElement>('[data-valikko]');
+  const teksti = document.querySelector<HTMLElement>('[data-valikkoteksti]');
   const sulje = () => {
     nappi?.setAttribute('aria-expanded', 'false');
+    if (teksti) teksti.textContent = 'Avaa valikko';
     valikko?.classList.remove('auki');
     document.body.classList.remove('valikko-auki');
   };
   nappi?.addEventListener('click', () => {
     const auki = nappi.getAttribute('aria-expanded') === 'true';
     if (auki) return sulje();
+    // Valikko alkaa heti ylätunnisteen alapuolelta (yläpalkki voi olla vieritetty pois)
     const ala = document.querySelector('[data-ylatunniste]')?.getBoundingClientRect().bottom ?? 0;
-    if (valikko) valikko.style.top = `${Math.round(ala)}px`;
+    valikko?.style.setProperty('--valikko-yla', `${Math.round(ala)}px`);
     nappi.setAttribute('aria-expanded', 'true');
+    if (teksti) teksti.textContent = 'Sulje valikko';
     valikko?.classList.add('auki');
     document.body.classList.add('valikko-auki');
   });
+  // Linkin valinta sulkee valikon (myös saman sivun ankkurit)
+  valikko?.querySelectorAll('a').forEach((a) => a.addEventListener('click', sulje));
   document.addEventListener('keydown', (e) => e.key === 'Escape' && sulje());
   window.matchMedia('(min-width: 1000px)').addEventListener('change', sulje);
 
@@ -126,6 +139,7 @@ const { paivystys } = yritys.puhelimet;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    min-height: 2.75rem;
     color: var(--valkoinen);
     text-decoration: none;
   }
@@ -165,8 +179,10 @@ const { paivystys } = yritys.puhelimet;
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgb(18 21 20 / 0.97);
-    backdrop-filter: saturate(140%) blur(10px);
+    /* HUOM: ei backdrop-filter/transform/filter-ominaisuuksia tähän:
+       ne tekisivät mobiilivalikon (position: fixed) sijainnista
+       ylätunnisteeseen sidotun, jolloin sivu näkyisi valikon läpi. */
+    background: var(--musta);
     transition: box-shadow var(--siirtyma);
   }
   .ylatunniste.vieritetty {
@@ -280,7 +296,11 @@ const { paivystys } = yritys.puhelimet;
     }
     .paavalikko {
       position: fixed;
-      inset: 6.75rem 0 0 0;
+      inset: var(--valikko-yla, 6.75rem) 0 0 0;
+      z-index: 60;
+      height: auto;
+      border-top: 1px solid rgb(255 255 255 / 0.08);
+      overscroll-behavior: contain;
       background: var(--musta);
       padding: 1.5rem 1.25rem 2.5rem;
       overflow-y: auto;
@@ -311,14 +331,46 @@ const { paivystys } = yritys.puhelimet;
       display: flex !important;
       align-items: center;
       gap: 0.65rem;
-      padding: 0.5rem 0;
+      min-height: 2.75rem;
+      padding: 0.35rem 0;
       color: var(--harmaa-300) !important;
     }
     .paavalikko__palvelut :global(svg) {
       color: var(--vihrea);
     }
     .paavalikko__cta {
-      align-self: flex-start;
+      align-self: stretch;
+    }
+    .paavalikko__puhelin {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 1rem 1.1rem;
+      border-radius: var(--pyoristys);
+      background: var(--hiili-2);
+      color: var(--valkoinen) !important;
+      text-decoration: none;
+      font-family: var(--fontti-otsikko);
+      font-weight: 800;
+      font-size: 1.35rem !important;
+    }
+    .paavalikko__puhelin :global(svg) {
+      color: var(--vihrea);
+    }
+    .paavalikko__puhelin span {
+      display: grid;
+      line-height: 1.2;
+    }
+    .paavalikko__puhelin small {
+      font-family: var(--fontti-teksti);
+      font-weight: 500;
+      font-size: 0.8rem;
+      color: var(--harmaa-300);
+    }
+  }
+  @media (min-width: 1000px) {
+    .paavalikko__puhelin {
+      display: none;
     }
   }
   :global(body.valikko-auki) {

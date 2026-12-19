@@ -87,7 +87,8 @@ const { otsikko, johdanto, ylaotsikko, kuva, murupolku = [] } = Astro.props;
   .murupolku ol {
     list-style: none;
     padding: 0;
-    margin: 0 0 1.75rem;
+    margin: -0.6rem 0 1.15rem;
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -100,6 +101,8 @@ const { otsikko, johdanto, ylaotsikko, kuva, murupolku = [] } = Astro.props;
   }
   .murupolku a {
     color: var(--harmaa-300);
+    display: inline-block;
+    padding-block: 0.6rem;
   }
   .murupolku a:hover {
     color: var(--valkoinen);

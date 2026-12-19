@@ -76,6 +76,16 @@ const { osoite, puhelimet, sahkoposti, some } = yritys;
     color: var(--harmaa-200);
     text-decoration: none;
   }
+  .alatunniste nav a,
+  .alatunniste__yhteys a,
+  .alatunniste__linkit a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .alatunniste__brandi > a {
+    display: inline-block;
+  }
   .alatunniste a:hover {
     color: var(--valkoinen);
     text-decoration: underline;
@@ -112,13 +122,19 @@ const { osoite, puhelimet, sahkoposti, some } = yritys;
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 0.7rem;
+    gap: 0.1rem;
+  }
+  .alatunniste__yhteys {
+    gap: 0.6rem !important;
   }
   .alatunniste__yhteys li {
     display: flex;
     gap: 0.75rem;
     align-items: flex-start;
     line-height: 1.45;
+  }
+  .alatunniste__yhteys li > span > a {
+    min-height: 2.25rem;
   }
   .alatunniste__yhteys :global(svg) {
     color: var(--vihrea);

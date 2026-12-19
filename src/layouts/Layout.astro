@@ -80,10 +80,19 @@ const jsonLd = {
     <Footer />
 
     <!-- Mobiilissa aina näkyvä soittopainike -->
-    <a class="soita-kelluva" href={`tel:${yritys.puhelimet.paivystys.tel}`}>
+    <a class="soita-kelluva" href={`tel:${yritys.puhelimet.paivystys.tel}`} data-soita-kelluva>
       <Ikoni nimi="puhelin" koko={20} />
       <span>Soita päivystykseen</span>
     </a>
+
+    <script>
+      // Kelluva soittonappi näkyy vasta, kun sivua on vieritetty
+      // (heron omat painikkeet ovat silloin jo poissa näkyvistä).
+      const kelluva = document.querySelector('[data-soita-kelluva]');
+      const nayta = () => kelluva?.classList.toggle('nakyvissa', window.scrollY > window.innerHeight * 0.6);
+      window.addEventListener('scroll', nayta, { passive: true });
+      nayta();
+    </script>
 
     <style>
       .soita-kelluva {
@@ -94,7 +103,7 @@ const jsonLd = {
           position: fixed;
           z-index: 40;
           right: 1rem;
-          bottom: 1rem;
+          bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
           display: inline-flex;
           align-items: center;
           gap: 0.5rem;
@@ -107,6 +116,20 @@ const jsonLd = {
           font-size: 0.95rem;
           text-decoration: none;
           box-shadow: 0 10px 28px rgb(0 0 0 / 0.3);
+          min-height: 3rem;
+          opacity: 0;
+          visibility: hidden;
+          transform: translateY(1rem);
+          transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
+        }
+        .soita-kelluva.nakyvissa {
+          opacity: 1;
+          visibility: visible;
+          transform: none;
+        }
+        :global(body.valikko-auki) .soita-kelluva {
+          opacity: 0;
+          visibility: hidden;
         }
         :global(.alatunniste) {
           padding-bottom: 4.5rem;

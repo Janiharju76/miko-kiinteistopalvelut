@@ -58,6 +58,8 @@ html {
 
 body {
   margin: 0;
+  /* varmistus: mikään koriste-elementti ei saa aiheuttaa sivuttaisvieritystä */
+  overflow-x: clip;
   font-family: var(--fontti-teksti);
   font-size: 1.0625rem;
   line-height: 1.65;
@@ -87,11 +89,15 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(2.2rem, 5vw, 3.75rem);
+  font-size: clamp(1.85rem, 8.4vw, 3.75rem);
   font-weight: 800;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 h2 {
-  font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+  font-size: clamp(1.6rem, 6.2vw, 2.6rem);
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 h3 {
   font-size: 1.3rem;
