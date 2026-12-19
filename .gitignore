@@ -12,7 +12,7 @@ node_modules/
 !.env.example
 
 # lähdemateriaali (mainoskuvat), ei julkaista
-Kuvat/
+/Kuvat/
 
 # käyttöjärjestelmä
 .DS_Store
