@@ -1,0 +1,110 @@
+---
+/** Alasivujen otsikko-osio, valinnaisella taustakuvalla ja murupolulla */
+import Kuva from './Kuva.astro';
+
+interface Props {
+  otsikko: string;
+  johdanto?: string;
+  ylaotsikko?: string;
+  kuva?: string;
+  murupolku?: { teksti: string; href?: string }[];
+}
+const { otsikko, johdanto, ylaotsikko, kuva, murupolku = [] } = Astro.props;
+---
+
+<section class:list={['sivuotsikko', { 'sivuotsikko--kuva': kuva }]}>
+  {kuva && <Kuva tiedosto={kuva} alt="" class="sivuotsikko__kuva" widths={[800, 1400, 1920]} sizes="100vw" loading="eager" />}
+  <div class="sailio">
+    {
+      murupolku.length > 0 && (
+        <nav aria-label="Murupolku" class="murupolku">
+          <ol>
+            <li><a href="/">Etusivu</a></li>
+            {murupolku.map((m) => (
+              <li>{m.href ? <a href={m.href}>{m.teksti}</a> : <span aria-current="page">{m.teksti}</span>}</li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    {ylaotsikko && <span class="ylaotsikko">{ylaotsikko}</span>}
+    <h1>{otsikko}</h1>
+    {johdanto && <p>{johdanto}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .sivuotsikko {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--hiili);
+    color: var(--harmaa-200);
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+  }
+  .sivuotsikko::after {
+    content: '';
+    position: absolute;
+    right: -10%;
+    bottom: -60%;
+    width: 70%;
+    height: 120%;
+    border-radius: 50%;
+    border-top: 6px solid var(--vihrea);
+    opacity: 0.35;
+    z-index: -1;
+    transform: rotate(-8deg);
+  }
+  .sivuotsikko--kuva {
+    padding-block: clamp(5rem, 12vw, 8.5rem) clamp(3.5rem, 8vw, 5.5rem);
+  }
+  .sivuotsikko--kuva::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(18 21 20 / 0.92), rgb(18 21 20 / 0.6) 60%, rgb(18 21 20 / 0.35));
+  }
+  .sivuotsikko :global(.sivuotsikko__kuva) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  h1 {
+    color: var(--valkoinen);
+    max-width: 22ch;
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+  }
+  p {
+    max-width: 40rem;
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .murupolku ol {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+  }
+  .murupolku li:not(:last-child)::after {
+    content: '/';
+    margin-left: 0.4rem;
+    color: var(--harmaa-500);
+  }
+  .murupolku a {
+    color: var(--harmaa-300);
+  }
+  .murupolku a:hover {
+    color: var(--valkoinen);
+  }
+  .murupolku span {
+    color: var(--vihrea-vaalea);
+  }
+</style>

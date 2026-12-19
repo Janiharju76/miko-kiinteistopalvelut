@@ -1,0 +1,117 @@
+---
+import '@fontsource-variable/montserrat';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Ikoni from '../components/Ikoni.astro';
+import { yritys } from '../data/yritys';
+import { palvelut } from '../data/palvelut';
+
+interface Props {
+  /** Sivun otsikko (näkyy selaimen välilehdessä ja hakutuloksissa) */
+  otsikko?: string;
+  /** Hakukoneille näkyvä kuvaus, n. 150 merkkiä */
+  kuvaus?: string;
+}
+
+const { otsikko, kuvaus = yritys.kuvaus } = Astro.props;
+const taysiOtsikko = otsikko
+  ? `${otsikko} | ${yritys.nimi}`
+  : `${yritys.nimi} | Kiinteistöpalvelut Kemijärvi`;
+const kanoninen = new URL(Astro.url.pathname, Astro.site);
+
+// Hakukoneille: rakenteinen tieto paikallisesta yrityksestä
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: yritys.nimi,
+  description: yritys.kuvaus,
+  url: Astro.site?.toString(),
+  email: yritys.sahkoposti,
+  telephone: yritys.puhelimet.toimisto.tel,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: yritys.osoite.katu,
+    postalCode: yritys.osoite.postinumero,
+    addressLocality: yritys.osoite.kaupunki,
+    addressCountry: 'FI',
+  },
+  areaServed: yritys.toimialue,
+  ...(yritys.ytunnus ? { vatID: yritys.ytunnus } : {}),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Palvelut',
+    itemListElement: palvelut.map((p) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: p.nimi, description: p.lyhyt },
+    })),
+  },
+};
+---
+
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{taysiOtsikko}</title>
+    <meta name="description" content={kuvaus} />
+    <link rel="canonical" href={kanoninen} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#121514" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fi_FI" />
+    <meta property="og:site_name" content={yritys.nimi} />
+    <meta property="og:title" content={taysiOtsikko} />
+    <meta property="og:description" content={kuvaus} />
+    <meta property="og:url" content={kanoninen} />
+    <meta property="og:image" content={new URL('/og-kuva.jpg', Astro.site)} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="ohita-linkki" href="#sisalto">Siirry sisältöön</a>
+    <Header />
+    <main id="sisalto">
+      <slot />
+    </main>
+    <Footer />
+
+    <!-- Mobiilissa aina näkyvä soittopainike -->
+    <a class="soita-kelluva" href={`tel:${yritys.puhelimet.paivystys.tel}`}>
+      <Ikoni nimi="puhelin" koko={20} />
+      <span>Soita päivystykseen</span>
+    </a>
+
+    <style>
+      .soita-kelluva {
+        display: none;
+      }
+      @media (max-width: 760px) {
+        .soita-kelluva {
+          position: fixed;
+          z-index: 40;
+          right: 1rem;
+          bottom: 1rem;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.85rem 1.2rem;
+          border-radius: 999px;
+          background: var(--vihrea);
+          color: var(--musta);
+          font-family: var(--fontti-otsikko);
+          font-weight: 700;
+          font-size: 0.95rem;
+          text-decoration: none;
+          box-shadow: 0 10px 28px rgb(0 0 0 / 0.3);
+        }
+        :global(.alatunniste) {
+          padding-bottom: 4.5rem;
+        }
+      }
+    </style>
+  </body>
+</html>

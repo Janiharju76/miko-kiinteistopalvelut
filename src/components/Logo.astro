@@ -1,0 +1,90 @@
+---
+/**
+ * MiKo-logo SVG-muodossa (piirretty mainoksen logon pohjalta).
+ * Kun alkuperäinen logotiedosto (SVG/PNG) saadaan yritykseltä,
+ * sen voi vaihtaa tähän tilalle.
+ *
+ * variantti="vaalea"  -> tummalle taustalle (hopea/valkoinen teksti)
+ * variantti="tumma"   -> vaalealle taustalle (musta teksti)
+ */
+interface Props {
+  variantti?: 'vaalea' | 'tumma';
+  class?: string;
+  alaotsikko?: boolean;
+}
+const { variantti = 'vaalea', class: luokka, alaotsikko = true } = Astro.props;
+const id = `logo-${variantti}`;
+const tekstiVari = variantti === 'vaalea' ? `url(#${id}-hopea)` : '#121514';
+const kattoVari = variantti === 'vaalea' ? `url(#${id}-katto)` : '#4a514e';
+const alaVari = variantti === 'vaalea' ? '#e9edeb' : '#2b302e';
+---
+
+<svg
+  class={luokka}
+  viewBox={alaotsikko ? '0 0 300 150' : '0 0 300 122'}
+  role="img"
+  aria-label="MiKo Kiinteistöpalvelut Oy"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <linearGradient id={`${id}-hopea`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="0.55" stop-color="#d4d9d7" />
+      <stop offset="1" stop-color="#9aa29f" />
+    </linearGradient>
+    <linearGradient id={`${id}-katto`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8d9592" />
+      <stop offset="0.5" stop-color="#e6eae8" />
+      <stop offset="1" stop-color="#8d9592" />
+    </linearGradient>
+  </defs>
+
+  <!-- katto ja savupiippu -->
+  <path
+    d="M38 64 L150 10 L262 64"
+    fill="none"
+    stroke={kattoVari}
+    stroke-width="10"
+    stroke-linecap="square"
+    stroke-linejoin="miter"></path>
+  <path d="M214 26 v-14 h14 v28" fill="none" stroke={kattoVari} stroke-width="8" stroke-linecap="square"></path>
+
+  <!-- ikkuna -->
+  <g fill="#5cb233">
+    <rect x="132" y="34" width="8" height="8" rx="1"></rect>
+    <rect x="142" y="34" width="8" height="8" rx="1"></rect>
+    <rect x="132" y="44" width="8" height="8" rx="1"></rect>
+    <rect x="142" y="44" width="8" height="8" rx="1"></rect>
+  </g>
+
+  <!-- MiKo -->
+  <text
+    x="150"
+    y="106"
+    text-anchor="middle"
+    font-family="'Montserrat Variable', 'Montserrat', 'Segoe UI', sans-serif"
+    font-weight="800"
+    font-size="62"
+    letter-spacing="-1"
+    fill={tekstiVari}>MiKo</text>
+
+  <!-- vihreä kaari -->
+  <path d="M30 116 C 110 96, 210 100, 278 108 C 200 106, 110 110, 30 122 Z" fill="#5cb233"></path>
+
+  {
+    alaotsikko && (
+      <text
+        x="150"
+        y="143"
+        text-anchor="middle"
+        font-family="'Montserrat Variable', 'Montserrat', 'Segoe UI', sans-serif"
+        font-weight="600"
+        font-size="15.5"
+        letter-spacing="2.2"
+        fill={alaVari}
+      >
+        KIINTEISTÖPALVELUT OY
+      </text>
+    )
+  }
+</svg>

@@ -1,0 +1,91 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SivuOtsikko from '../components/SivuOtsikko.astro';
+import OvienAvaus from '../components/OvienAvaus.astro';
+import Ikoni from '../components/Ikoni.astro';
+import { yritys } from '../data/yritys';
+
+const tilanteet = [
+  { ikoni: 'avain', otsikko: 'Ovi lukossa', teksti: 'Ovien avaukset asukkaille ympäri vuorokauden.' },
+  { ikoni: 'tyokalu', otsikko: 'Vesivuoto tai tukos', teksti: 'Vuodot, tukokset ja muut vesivahingon riskit.' },
+  { ikoni: 'talo', otsikko: 'Lämmitys- tai sähkövika', teksti: 'Kiinteistön lämmitys- ja yleisten tilojen sähköhäiriöt.' },
+  { ikoni: 'lumi', otsikko: 'Liukkaus tai lumikuorma', teksti: 'Äkilliset liukkaudentorjunnat ja lumikuormat.' },
+] as const;
+---
+
+<Layout
+  otsikko="Päivystys ja ovien avaus"
+  kuvaus={`Kiinteistöpäivystys 24/7 Kemijärvellä: ${yritys.puhelimet.paivystys.numero}. Ovien avaukset, vesivuodot, tukokset ja muut kiireelliset viat.`}
+>
+  <SivuOtsikko
+    ylaotsikko="Päivystys 24/7"
+    otsikko="Päivystys ja ovien avaukset"
+    johdanto="Kiireellisissä kiinteistöön liittyvissä asioissa päivystys palvelee vuorokauden ympäri, myös viikonloppuisin ja pyhinä."
+    murupolku={[{ teksti: 'Päivystys' }]}
+  >
+    <a href={`tel:${yritys.puhelimet.paivystys.tel}`} class="nappi nappi--ensisijainen soita">
+      <Ikoni nimi="puhelin" /> Soita {yritys.puhelimet.paivystys.numero}
+    </a>
+  </SivuOtsikko>
+
+  <section class="osio">
+    <div class="sailio">
+      <div class="osion-otsikko">
+        <span class="ylaotsikko">Milloin soittaa?</span>
+        <h2>Soita päivystykseen, kun asia ei voi odottaa</h2>
+        <p>
+          Kiireettömät vikailmoitukset ja huoltopyynnöt kannattaa tehdä virka-aikaan toimistolle tai
+          isännöitsijän huoltopyyntöjärjestelmän kautta.
+        </p>
+      </div>
+      <div class="tilanteet">
+        {
+          tilanteet.map((t) => (
+            <div class="kortti tilanne">
+              <Ikoni nimi={t.ikoni} koko={28} />
+              <h3>{t.otsikko}</h3>
+              <p>{t.teksti}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="osio osio--tumma">
+    <div class="sailio">
+      <div class="osion-otsikko">
+        <span class="ylaotsikko">Hinnasto</span>
+        <h2>Ovien avausmaksut</h2>
+      </div>
+      <OvienAvaus />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .soita {
+    margin-top: 2rem;
+    font-size: 1.15rem;
+  }
+  .tilanteet {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+  .tilanne {
+    padding: 1.75rem;
+  }
+  .tilanne :global(svg) {
+    color: var(--vihrea-tumma);
+    margin-bottom: 1rem;
+  }
+  .tilanne h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.4rem;
+  }
+  .tilanne p {
+    margin: 0;
+    color: var(--harmaa-700);
+  }
+</style>

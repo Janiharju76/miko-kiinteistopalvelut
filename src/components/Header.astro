@@ -1,0 +1,327 @@
+---
+import Logo from './Logo.astro';
+import Ikoni from './Ikoni.astro';
+import { yritys } from '../data/yritys';
+import { palvelut } from '../data/palvelut';
+
+const polku = Astro.url.pathname.replace(/\/$/, '') || '/';
+const linkit = [
+  { teksti: 'Palvelut', href: '/palvelut' },
+  { teksti: 'Päivystys & ovien avaus', href: '/paivystys' },
+  { teksti: 'Yritys', href: '/yritys' },
+  { teksti: 'Yhteystiedot', href: '/yhteystiedot' },
+];
+const aktiivinen = (href: string) => polku === href || polku.startsWith(href + '/');
+const { paivystys } = yritys.puhelimet;
+---
+
+<div class="ylapalkki">
+  <div class="sailio ylapalkki__sisalto">
+    <span class="ylapalkki__alue">
+      <Ikoni nimi="sijainti" koko={16} />
+      {yritys.toimialue}
+    </span>
+    <a class="ylapalkki__paivystys" href={`tel:${paivystys.tel}`}>
+      <span class="ylapalkki__piste" aria-hidden="true"></span>
+      Päivystys 24/7: <strong>{paivystys.numero}</strong>
+    </a>
+  </div>
+</div>
+
+<header class="ylatunniste" data-ylatunniste>
+  <div class="sailio ylatunniste__sisalto">
+    <a href="/" class="ylatunniste__logo" aria-label="MiKo Kiinteistöpalvelut – etusivu">
+      <Logo variantti="vaalea" />
+    </a>
+
+    <nav class="paavalikko" id="paavalikko" aria-label="Päävalikko" data-valikko>
+      <ul>
+        {
+          linkit.map((l) => (
+            <li>
+              <a href={l.href} aria-current={aktiivinen(l.href) ? 'page' : undefined}>
+                {l.teksti}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="paavalikko__palvelut" aria-label="Palvelut">
+        {
+          palvelut.map((p) => (
+            <li>
+              <a href={`/palvelut/${p.slug}`}>
+                <Ikoni nimi={p.ikoni} koko={18} />
+                {p.nimi}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/yhteystiedot#tarjouspyynto" class="nappi nappi--ensisijainen paavalikko__cta">
+        Pyydä tarjous
+      </a>
+    </nav>
+
+    <button
+      class="valikkonappi"
+      type="button"
+      aria-expanded="false"
+      aria-controls="paavalikko"
+      data-valikkonappi
+    >
+      <span class="visually-hidden">Avaa valikko</span>
+      <Ikoni nimi="valikko" class="valikkonappi__auki" />
+      <Ikoni nimi="sulje" class="valikkonappi__kiinni" />
+    </button>
+  </div>
+</header>
+
+<script>
+  const nappi = document.querySelector<HTMLButtonElement>('[data-valikkonappi]');
+  const valikko = document.querySelector<HTMLElement>('[data-valikko]');
+  const sulje = () => {
+    nappi?.setAttribute('aria-expanded', 'false');
+    valikko?.classList.remove('auki');
+    document.body.classList.remove('valikko-auki');
+  };
+  nappi?.addEventListener('click', () => {
+    const auki = nappi.getAttribute('aria-expanded') === 'true';
+    if (auki) return sulje();
+    const ala = document.querySelector('[data-ylatunniste]')?.getBoundingClientRect().bottom ?? 0;
+    if (valikko) valikko.style.top = `${Math.round(ala)}px`;
+    nappi.setAttribute('aria-expanded', 'true');
+    valikko?.classList.add('auki');
+    document.body.classList.add('valikko-auki');
+  });
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && sulje());
+  window.matchMedia('(min-width: 1000px)').addEventListener('change', sulje);
+
+  const ylatunniste = document.querySelector('[data-ylatunniste]');
+  const paivita = () => ylatunniste?.classList.toggle('vieritetty', window.scrollY > 40);
+  window.addEventListener('scroll', paivita, { passive: true });
+  paivita();
+</script>
+
+<style>
+  .ylapalkki {
+    background: var(--musta);
+    color: var(--harmaa-300);
+    font-size: 0.875rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .ylapalkki__sisalto {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 2.5rem;
+  }
+  .ylapalkki__alue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .ylapalkki__paivystys {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--valkoinen);
+    text-decoration: none;
+  }
+  .ylapalkki__paivystys strong {
+    color: var(--vihrea-vaalea);
+    letter-spacing: 0.02em;
+  }
+  .ylapalkki__paivystys:hover strong {
+    text-decoration: underline;
+  }
+  .ylapalkki__piste {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--vihrea);
+    box-shadow: 0 0 0 0 rgb(92 178 51 / 0.6);
+    animation: syke 2.2s infinite;
+  }
+  @keyframes syke {
+    70% {
+      box-shadow: 0 0 0 8px rgb(92 178 51 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(92 178 51 / 0);
+    }
+  }
+  @media (max-width: 560px) {
+    .ylapalkki__alue {
+      display: none;
+    }
+    .ylapalkki__sisalto {
+      justify-content: center;
+    }
+  }
+
+  .ylatunniste {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(18 21 20 / 0.97);
+    backdrop-filter: saturate(140%) blur(10px);
+    transition: box-shadow var(--siirtyma);
+  }
+  .ylatunniste.vieritetty {
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+  }
+  .ylatunniste__sisalto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 5rem;
+  }
+  .ylatunniste__logo {
+    display: block;
+    flex-shrink: 0;
+  }
+  .ylatunniste__logo :global(svg) {
+    height: 4.1rem;
+    width: auto;
+    display: block;
+  }
+
+  .paavalikko ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .paavalikko a:not(.nappi) {
+    color: var(--harmaa-200);
+    text-decoration: none;
+    font-family: var(--fontti-otsikko);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .paavalikko a:not(.nappi):hover,
+  .paavalikko a[aria-current='page'] {
+    color: var(--valkoinen);
+  }
+
+  .valikkonappi {
+    display: none;
+    background: transparent;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    color: var(--valkoinen);
+    border-radius: 10px;
+    width: 3rem;
+    height: 3rem;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .valikkonappi :global(.valikkonappi__kiinni) {
+    display: none;
+  }
+  .valikkonappi[aria-expanded='true'] :global(.valikkonappi__auki) {
+    display: none;
+  }
+  .valikkonappi[aria-expanded='true'] :global(.valikkonappi__kiinni) {
+    display: block;
+  }
+
+  /* Työpöytä */
+  @media (min-width: 1000px) {
+    .paavalikko {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+    .paavalikko > ul:first-child {
+      display: flex;
+      gap: 1.75rem;
+    }
+    .paavalikko > ul:first-child a {
+      position: relative;
+      padding-block: 0.5rem;
+    }
+    .paavalikko > ul:first-child a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--vihrea);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--siirtyma);
+    }
+    .paavalikko > ul:first-child a:hover::after,
+    .paavalikko > ul:first-child a[aria-current='page']::after {
+      transform: scaleX(1);
+    }
+    .paavalikko__palvelut {
+      display: none;
+    }
+    .paavalikko__cta {
+      padding: 0.7rem 1.25rem;
+    }
+  }
+
+  /* Mobiili */
+  @media (max-width: 999.98px) {
+    .valikkonappi {
+      display: inline-flex;
+    }
+    .ylatunniste__sisalto {
+      min-height: 4.25rem;
+    }
+    .ylatunniste__logo :global(svg) {
+      height: 3.3rem;
+    }
+    .paavalikko {
+      position: fixed;
+      inset: 6.75rem 0 0 0;
+      background: var(--musta);
+      padding: 1.5rem 1.25rem 2.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: opacity var(--siirtyma), transform var(--siirtyma), visibility var(--siirtyma);
+    }
+    .paavalikko.auki {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .paavalikko > ul:first-child a {
+      display: block;
+      padding: 0.9rem 0;
+      font-size: 1.25rem;
+      border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    }
+    .paavalikko__palvelut {
+      display: grid;
+      gap: 0.25rem;
+    }
+    .paavalikko__palvelut a {
+      display: flex !important;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.5rem 0;
+      color: var(--harmaa-300) !important;
+    }
+    .paavalikko__palvelut :global(svg) {
+      color: var(--vihrea);
+    }
+    .paavalikko__cta {
+      align-self: flex-start;
+    }
+  }
+  :global(body.valikko-auki) {
+    overflow: hidden;
+  }
+</style>

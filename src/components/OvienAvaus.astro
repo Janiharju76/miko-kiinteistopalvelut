@@ -1,0 +1,117 @@
+---
+/** Ovien avausmaksut ja päivystysnumero (tiedot: src/data/yritys.ts) */
+import Ikoni from './Ikoni.astro';
+import { yritys } from '../data/yritys';
+const { paivystys } = yritys.puhelimet;
+---
+
+<div class="ovienavaus">
+  <div class="ovienavaus__soita">
+    <span class="ovienavaus__ikoni"><Ikoni nimi="avain" koko={30} /></span>
+    <p class="ovienavaus__teksti">Lukitsitko itsesi ulos? Soita päivystykseen:</p>
+    <a class="ovienavaus__numero" href={`tel:${paivystys.tel}`}>{paivystys.numero}</a>
+    <p class="ovienavaus__pieni">Päivystys palvelee ympäri vuorokauden, myös viikonloppuisin ja pyhinä.</p>
+  </div>
+  <div class="ovienavaus__hinnat">
+    <h3>Ovien avausmaksut</h3>
+    <dl>
+      {
+        yritys.ovienAvaus.map((r) => (
+          <div>
+            <dt>{r.aika}</dt>
+            <dd>{r.hinta} €</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="ovienavaus__pieni">{yritys.hintaHuomautus} Henkilöllisyys ja oikeus asuntoon tarkistetaan ennen avausta.</p>
+  </div>
+</div>
+
+<style>
+  .ovienavaus {
+    display: grid;
+    gap: 1.5rem;
+    background: var(--hiili-2);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: calc(var(--pyoristys) + 6px);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  @media (min-width: 820px) {
+    .ovienavaus {
+      grid-template-columns: 1fr 1.15fr;
+      gap: 3rem;
+      align-items: center;
+    }
+  }
+  .ovienavaus__ikoni {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 16px;
+    background: var(--vihrea);
+    color: var(--musta);
+    margin-bottom: 1.25rem;
+  }
+  .ovienavaus__teksti {
+    color: var(--harmaa-200);
+    margin-bottom: 0.25rem;
+  }
+  .ovienavaus__numero {
+    display: inline-block;
+    font-family: var(--fontti-otsikko);
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    color: var(--vihrea-vaalea);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+  }
+  .ovienavaus__numero:hover {
+    color: var(--valkoinen);
+  }
+  .ovienavaus__pieni {
+    font-size: 0.875rem;
+    color: var(--harmaa-300);
+    margin: 0.75rem 0 0;
+  }
+  .ovienavaus__hinnat {
+    background: var(--valkoinen);
+    color: var(--harmaa-900);
+    border-radius: var(--pyoristys);
+    padding: 1.5rem 1.5rem 1.25rem;
+  }
+  .ovienavaus__hinnat h3 {
+    color: var(--musta) !important;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--harmaa-100);
+  }
+  dt {
+    color: var(--harmaa-700);
+  }
+  dd {
+    margin: 0;
+    font-family: var(--fontti-otsikko);
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: var(--musta);
+    white-space: nowrap;
+  }
+  .ovienavaus__hinnat .ovienavaus__pieni {
+    color: var(--harmaa-500);
+  }
+</style>

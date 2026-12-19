@@ -1,0 +1,133 @@
+---
+import Kuva from './Kuva.astro';
+import Ikoni from './Ikoni.astro';
+import type { Palvelu } from '../data/palvelut';
+
+interface Props {
+  palvelu: Palvelu;
+}
+const { palvelu } = Astro.props;
+---
+
+<article class="palvelukortti">
+  <div class="palvelukortti__kuva">
+    <Kuva
+      tiedosto={palvelu.kuva}
+      alt={palvelu.kuvaAlt}
+      widths={[400, 640, 900]}
+      sizes="(min-width: 1100px) 290px, (min-width: 700px) 45vw, 100vw"
+    />
+    {palvelu.kausi && <span class="merkki palvelukortti__kausi">{palvelu.kausi}</span>}
+  </div>
+  <div class="palvelukortti__runko">
+    <span class="palvelukortti__ikoni"><Ikoni nimi={palvelu.ikoni} /></span>
+    <h3>
+      <a href={`/palvelut/${palvelu.slug}`} class="palvelukortti__linkki">{palvelu.nimi}</a>
+    </h3>
+    <p>{palvelu.lyhyt}</p>
+    <span class="palvelukortti__lisaa" aria-hidden="true">
+      Lue lisää <Ikoni nimi="nuoli" koko={18} />
+    </span>
+  </div>
+</article>
+
+<style>
+  .palvelukortti {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--valkoinen);
+    border-radius: var(--pyoristys);
+    overflow: hidden;
+    box-shadow: var(--varjo);
+    border: 1px solid var(--harmaa-100);
+    transition: transform var(--siirtyma), box-shadow var(--siirtyma);
+  }
+  .palvelukortti:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--varjo-iso);
+  }
+  .palvelukortti:focus-within {
+    outline: 3px solid var(--vihrea);
+    outline-offset: 3px;
+  }
+  .palvelukortti__kuva {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--harmaa-100);
+  }
+  .palvelukortti__kuva :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms ease;
+  }
+  .palvelukortti:hover .palvelukortti__kuva :global(img) {
+    transform: scale(1.04);
+  }
+  .palvelukortti__kausi {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.9rem;
+    background: rgb(18 21 20 / 0.8);
+    color: var(--valkoinen);
+    backdrop-filter: blur(4px);
+  }
+  .palvelukortti__runko {
+    padding: 0 1.5rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .palvelukortti__ikoni {
+    position: relative;
+    margin: -1.6rem 0 1.1rem;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--vihrea);
+    color: var(--musta);
+    box-shadow: 0 8px 18px rgb(92 178 51 / 0.35);
+  }
+  .palvelukortti h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+  .palvelukortti__linkki {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* Koko kortti klikattava */
+  .palvelukortti__linkki::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .palvelukortti__linkki:focus-visible {
+    outline: none;
+  }
+  .palvelukortti p {
+    color: var(--harmaa-700);
+    font-size: 0.98rem;
+    flex: 1;
+  }
+  .palvelukortti__lisaa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--fontti-otsikko);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--vihrea-tumma);
+  }
+  .palvelukortti__lisaa :global(svg) {
+    transition: transform var(--siirtyma);
+  }
+  .palvelukortti:hover .palvelukortti__lisaa :global(svg) {
+    transform: translateX(4px);
+  }
+</style>

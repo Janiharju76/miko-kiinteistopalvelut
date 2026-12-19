@@ -1,0 +1,150 @@
+---
+import Logo from './Logo.astro';
+import Ikoni from './Ikoni.astro';
+import { yritys } from '../data/yritys';
+import { palvelut } from '../data/palvelut';
+
+const vuosi = new Date().getFullYear();
+const { osoite, puhelimet, sahkoposti, some } = yritys;
+---
+
+<footer class="alatunniste">
+  <div class="sailio alatunniste__ruudukko">
+    <div class="alatunniste__brandi">
+      <a href="/" aria-label="Etusivulle"><Logo variantti="vaalea" class="alatunniste__logo" /></a>
+      <p>{yritys.kuvaus}</p>
+    </div>
+
+    <nav aria-label="Palvelut">
+      <h2 class="alatunniste__otsikko">Palvelut</h2>
+      <ul>
+        {palvelut.map((p) => <li><a href={`/palvelut/${p.slug}`}>{p.nimi}</a></li>)}
+        <li><a href="/paivystys">Päivystys ja ovien avaus</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="alatunniste__otsikko">Yhteystiedot</h2>
+      <ul class="alatunniste__yhteys">
+        <li>
+          <Ikoni nimi="puhelin" koko={18} />
+          <span>
+            {puhelimet.paivystys.otsikko}<br />
+            <a href={`tel:${puhelimet.paivystys.tel}`} class="korostus">{puhelimet.paivystys.numero}</a>
+          </span>
+        </li>
+        <li>
+          <Ikoni nimi="puhelin" koko={18} />
+          <span>
+            {puhelimet.toimisto.otsikko}<br />
+            <a href={`tel:${puhelimet.toimisto.tel}`}>{puhelimet.toimisto.numero}</a>
+          </span>
+        </li>
+        <li>
+          <Ikoni nimi="posti" koko={18} />
+          <a href={`mailto:${sahkoposti}`}>{sahkoposti}</a>
+        </li>
+        <li>
+          <Ikoni nimi="sijainti" koko={18} />
+          <span>{osoite.katu}<br />{osoite.postinumero} {osoite.kaupunki}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sailio alatunniste__ala">
+    <p>
+      © {vuosi} {yritys.nimi}
+      {yritys.ytunnus && <span> · Y-tunnus {yritys.ytunnus}</span>}
+    </p>
+    <ul class="alatunniste__linkit">
+      {some.facebook && <li><a href={some.facebook} rel="noopener">Facebook</a></li>}
+      {some.instagram && <li><a href={some.instagram} rel="noopener">Instagram</a></li>}
+      <li><a href="/tietosuoja">Tietosuoja</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .alatunniste {
+    background: var(--musta);
+    color: var(--harmaa-300);
+    padding-top: clamp(3.5rem, 7vw, 5rem);
+    font-size: 0.95rem;
+  }
+  .alatunniste a {
+    color: var(--harmaa-200);
+    text-decoration: none;
+  }
+  .alatunniste a:hover {
+    color: var(--valkoinen);
+    text-decoration: underline;
+  }
+  .alatunniste__ruudukko {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+    padding-bottom: 3rem;
+  }
+  @media (min-width: 760px) {
+    .alatunniste__ruudukko {
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+  .alatunniste__brandi p {
+    max-width: 26rem;
+    margin-top: 1.25rem;
+  }
+  :global(.alatunniste__logo) {
+    height: 4.5rem;
+    width: auto;
+  }
+  .alatunniste__otsikko {
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--valkoinen);
+    margin-bottom: 1.25rem;
+  }
+  .alatunniste ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .alatunniste__yhteys li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    line-height: 1.45;
+  }
+  .alatunniste__yhteys :global(svg) {
+    color: var(--vihrea);
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+  }
+  .alatunniste .korostus {
+    color: var(--vihrea-vaalea);
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .alatunniste__ala {
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    padding-block: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--harmaa-500);
+  }
+  .alatunniste__ala p {
+    margin: 0;
+  }
+  .alatunniste__linkit {
+    display: flex !important;
+    gap: 1.5rem !important;
+  }
+</style>

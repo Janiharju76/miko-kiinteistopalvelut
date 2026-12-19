@@ -1,0 +1,19 @@
+# build
+dist/
+.astro/
+.vercel/
+
+# riippuvuudet
+node_modules/
+
+# ympäristömuuttujat
+.env
+.env.*
+!.env.example
+
+# lähdemateriaali (mainoskuvat), ei julkaista
+Kuvat/
+
+# käyttöjärjestelmä
+.DS_Store
+Thumbs.db

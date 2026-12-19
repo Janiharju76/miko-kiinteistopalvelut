@@ -1,0 +1,261 @@
+---
+/**
+ * Tarjouspyyntö- ja yhteydenottolomake.
+ *
+ * Lähetys: Web3Forms (ilmainen). Avain annetaan ympäristömuuttujana
+ * PUBLIC_WEB3FORMS_KEY (Vercel: Settings → Environment Variables).
+ * Ilman avainta lomake avaa käyttäjän sähköpostiohjelman valmiiksi
+ * täytetyllä viestillä osoitteeseen yritys.sahkoposti.
+ */
+import { yritys } from '../data/yritys';
+import { palvelut } from '../data/palvelut';
+
+const avain = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+---
+
+<form
+  class="lomake"
+  action="https://api.web3forms.com/submit"
+  method="POST"
+  data-lomake
+  data-avain={avain}
+  data-sahkoposti={yritys.sahkoposti}
+>
+  <input type="hidden" name="access_key" value={avain} />
+  <input type="hidden" name="subject" value="Uusi yhteydenotto: mikopalvelut.fi" />
+  <input type="hidden" name="from_name" value="MiKo-kotisivut" />
+  <!-- roskapostisuoja: ihminen ei näe tätä kenttää -->
+  <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" />
+
+  <div class="lomake__rivi">
+    <label>
+      <span>Nimi *</span>
+      <input type="text" name="nimi" required autocomplete="name" />
+    </label>
+    <label>
+      <span>Puhelin *</span>
+      <input type="tel" name="puhelin" required autocomplete="tel" inputmode="tel" />
+    </label>
+  </div>
+
+  <div class="lomake__rivi">
+    <label>
+      <span>Sähköposti</span>
+      <input type="email" name="email" autocomplete="email" />
+    </label>
+    <label>
+      <span>Asiakastyyppi</span>
+      <select name="asiakastyyppi">
+        <option>Taloyhtiö / isännöitsijä</option>
+        <option>Julkinen sektori</option>
+        <option>Yritys</option>
+        <option>Yksityinen</option>
+      </select>
+    </label>
+  </div>
+
+  <fieldset class="lomake__palvelut">
+    <legend>Mistä palvelusta olet kiinnostunut?</legend>
+    <div>
+      {
+        palvelut.map((p) => (
+          <label class="valinta">
+            <input type="checkbox" name="palvelut" value={p.nimi} />
+            <span>{p.nimi}</span>
+          </label>
+        ))
+      }
+      <label class="valinta">
+        <input type="checkbox" name="palvelut" value="Muu" />
+        <span>Muu</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <label>
+    <span>Kohteen osoite</span>
+    <input type="text" name="osoite" autocomplete="street-address" />
+  </label>
+
+  <label>
+    <span>Viesti *</span>
+    <textarea name="viesti" rows="5" required placeholder="Kerro lyhyesti kohteesta ja tarpeesta"></textarea>
+  </label>
+
+  <p class="lomake__huom">
+    Kiireellisissä asioissa soita päivystykseen:
+    <a href={`tel:${yritys.puhelimet.paivystys.tel}`}>{yritys.puhelimet.paivystys.numero}</a>. Lomakkeen tietoja
+    käytetään vain yhteydenottoon vastaamiseen (<a href="/tietosuoja">tietosuoja</a>).
+  </p>
+
+  <button type="submit" class="nappi nappi--ensisijainen">Lähetä viesti</button>
+  <p class="lomake__tila" role="status" aria-live="polite" data-tila></p>
+</form>
+
+<script>
+  const lomakkeet = document.querySelectorAll<HTMLFormElement>('[data-lomake]');
+  lomakkeet.forEach((lomake) => {
+    const tila = lomake.querySelector<HTMLElement>('[data-tila]')!;
+    const nappi = lomake.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    lomake.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(lomake);
+      const palvelut = data.getAll('palvelut').join(', ') || '-';
+      const avain = lomake.dataset.avain;
+
+      // Varatoiminto: ei avainta -> avataan sähköpostiohjelma
+      if (!avain) {
+        const runko = [
+          `Nimi: ${data.get('nimi')}`,
+          `Puhelin: ${data.get('puhelin')}`,
+          `Sähköposti: ${data.get('email') || '-'}`,
+          `Asiakastyyppi: ${data.get('asiakastyyppi')}`,
+          `Palvelut: ${palvelut}`,
+          `Kohteen osoite: ${data.get('osoite') || '-'}`,
+          '',
+          String(data.get('viesti') ?? ''),
+        ].join('\n');
+        window.location.href = `mailto:${lomake.dataset.sahkoposti}?subject=${encodeURIComponent(
+          'Yhteydenotto kotisivuilta',
+        )}&body=${encodeURIComponent(runko)}`;
+        tila.textContent = 'Sähköpostiohjelmasi avautuu. Lähetä viesti sieltä.';
+        return;
+      }
+
+      data.set('palvelut', palvelut);
+      nappi.disabled = true;
+      tila.className = 'lomake__tila';
+      tila.textContent = 'Lähetetään…';
+      try {
+        const vastaus = await fetch(lomake.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        const json = await vastaus.json();
+        if (!vastaus.ok || !json.success) throw new Error(json.message);
+        lomake.reset();
+        tila.classList.add('onnistui');
+        tila.textContent = 'Kiitos viestistä! Otamme yhteyttä mahdollisimman pian.';
+      } catch {
+        tila.classList.add('virhe');
+        tila.textContent = 'Lähetys epäonnistui. Soita tai lähetä sähköpostia osoitteeseen ' + lomake.dataset.sahkoposti + '.';
+      } finally {
+        nappi.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .lomake {
+    display: grid;
+    gap: 1.15rem;
+  }
+  .lomake__rivi {
+    display: grid;
+    gap: 1.15rem;
+  }
+  @media (min-width: 620px) {
+    .lomake__rivi {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  label {
+    display: grid;
+    gap: 0.4rem;
+  }
+  label > span,
+  legend {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--harmaa-900);
+  }
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    font: inherit;
+    font-size: 1rem;
+    width: 100%;
+    padding: 0.8rem 0.95rem;
+    border: 1.5px solid var(--harmaa-200);
+    border-radius: var(--pyoristys-pieni);
+    background: var(--valkoinen);
+    color: var(--musta);
+    transition: border-color var(--siirtyma), box-shadow var(--siirtyma);
+  }
+  input:not([type='checkbox']):focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--vihrea);
+    box-shadow: 0 0 0 4px rgb(92 178 51 / 0.18);
+  }
+  textarea {
+    resize: vertical;
+  }
+  .lomake__palvelut {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .lomake__palvelut legend {
+    margin-bottom: 0.6rem;
+  }
+  .lomake__palvelut > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .valinta {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+  }
+  .valinta input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .valinta span {
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--harmaa-200);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all var(--siirtyma);
+  }
+  .valinta input:checked + span {
+    background: var(--vihrea);
+    border-color: var(--vihrea);
+    color: var(--musta);
+    font-weight: 600;
+  }
+  .valinta input:focus-visible + span {
+    outline: 3px solid var(--vihrea);
+    outline-offset: 2px;
+  }
+  .lomake__huom {
+    font-size: 0.85rem;
+    color: var(--harmaa-500);
+    margin: 0;
+  }
+  .lomake button {
+    justify-self: start;
+  }
+  .lomake button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .lomake__tila {
+    margin: 0;
+    font-weight: 600;
+  }
+  .lomake__tila:empty {
+    display: none;
+  }
+  .lomake__tila.onnistui {
+    color: var(--vihrea-tumma);
+  }
+  .lomake__tila.virhe {
+    color: #b42318;
+  }
+</style>

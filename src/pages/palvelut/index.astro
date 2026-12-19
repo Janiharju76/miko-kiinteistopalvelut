@@ -1,0 +1,46 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SivuOtsikko from '../../components/SivuOtsikko.astro';
+import PalveluKortti from '../../components/PalveluKortti.astro';
+import OvienAvaus from '../../components/OvienAvaus.astro';
+import YhteysOsio from '../../components/YhteysOsio.astro';
+import { palvelut } from '../../data/palvelut';
+---
+
+<Layout
+  otsikko="Palvelut"
+  kuvaus="Lumityöt, siivous, kiinteistönhoito, päivystys ja piha-alueet Kemijärvellä. MiKo Kiinteistöpalvelut palvelee taloyhtiöitä, julkista sektoria ja yksityisiä."
+>
+  <SivuOtsikko
+    ylaotsikko="Palvelut"
+    otsikko="Kiinteistöpalvelut läpi vuoden"
+    johdanto="Valitse yksittäinen palvelu tai kokonaisuus, joka sopii teidän kohteeseenne. Teemme mielellämme räätälöidyn tarjouksen."
+    murupolku={[{ teksti: 'Palvelut' }]}
+  />
+
+  <section class="osio">
+    <div class="sailio ruudukko">
+      {palvelut.map((p) => <PalveluKortti palvelu={p} />)}
+    </div>
+  </section>
+
+  <section class="osio osio--tumma">
+    <div class="sailio">
+      <div class="osion-otsikko">
+        <span class="ylaotsikko">Päivystys 24/7</span>
+        <h2>Päivystys ja ovien avaukset</h2>
+      </div>
+      <OvienAvaus />
+    </div>
+  </section>
+
+  <YhteysOsio />
+</Layout>
+
+<style>
+  .ruudukko {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+</style>

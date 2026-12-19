@@ -1,0 +1,424 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Kuva from '../components/Kuva.astro';
+import Ikoni from '../components/Ikoni.astro';
+import PalveluKortti from '../components/PalveluKortti.astro';
+import OvienAvaus from '../components/OvienAvaus.astro';
+import YhteysOsio from '../components/YhteysOsio.astro';
+import { yritys } from '../data/yritys';
+import { palvelut } from '../data/palvelut';
+import { kalusto, kalustoKuva } from '../data/kalusto';
+
+const koneita = kalusto.reduce((s, k) => s + k.maara, 0);
+
+const asiakasryhmat = [
+  {
+    ikoni: 'talo',
+    otsikko: 'Taloyhtiöt ja isännöitsijät',
+    teksti:
+      'Kiinteistönhoito, porrassiivoukset, lumityöt ja pihat samalta kumppanilta. Huoltopyynnöt voi lähettää myös isännöintiyrityksen huoltopyyntöjärjestelmän kautta.',
+  },
+  {
+    ikoni: 'rakennus',
+    otsikko: 'Julkinen sektori',
+    teksti:
+      'Julkisten kiinteistöjen ja alueiden siivoukset, lumityöt ja ylläpito sovitun palvelutason mukaan. Joustamme myös kiiretilanteissa.',
+  },
+  {
+    ikoni: 'kayttaja',
+    otsikko: 'Yksityiset asiakkaat',
+    teksti:
+      'Kotipihan auraus, kotisiivoukset, muuttosiivoukset ja pihatyöt. Kotitalousvähennyksen voi hakea siivous- ja kiinteistönhoitotöistä verottajan ehtojen mukaan.',
+  },
+] as const;
+
+const vuodenkierto = [
+  { kausi: 'Talvi', teksti: 'Auraus, hiekoitus, lumenpudotus katoilta' },
+  { kausi: 'Kevät', teksti: 'Hiekoitushiekan poisto, kevätsiivous' },
+  { kausi: 'Kesä', teksti: 'Nurmikot, istutukset, pihojen siisteys' },
+  { kausi: 'Syksy', teksti: 'Haravointi, lehtien poisto, talvikunnostus' },
+];
+---
+
+<Layout>
+  <!-- HERO -->
+  <section class="hero">
+    <Kuva
+      tiedosto="hero-kerrostalo-talvi.jpg"
+      alt=""
+      class="hero__kuva"
+      widths={[800, 1280, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="sailio hero__sisalto">
+      <span class="ylaotsikko">{yritys.nimi}</span>
+      <h1>Kiinteistöpalvelut Kemijärvellä, <span class="vihrea">ympäri vuoden</span></h1>
+      <p class="hero__johdanto">
+        Lumityöt, siivous, kiinteistönhoito ja piha-alueet taloyhtiöille, julkiselle sektorille ja yksityisille.
+        Päivystys palvelee vuorokauden ympäri.
+      </p>
+      <div class="hero__napit">
+        <a href="/yhteystiedot#tarjouspyynto" class="nappi nappi--ensisijainen">
+          Pyydä tarjous <Ikoni nimi="nuoli" />
+        </a>
+        <a href={`tel:${yritys.puhelimet.paivystys.tel}`} class="nappi nappi--vaalea">
+          <Ikoni nimi="puhelin" /> Päivystys {yritys.puhelimet.paivystys.numero}
+        </a>
+      </div>
+    </div>
+    <div class="hero__faktat">
+      <div class="sailio">
+        <ul>
+          <li><strong>24/7</strong><span>päivystys ja ovien avaukset</span></li>
+          <li><strong>{koneita}</strong><span>Kramer-kuormaajaa lumitöihin</span></li>
+          <li><strong>{palvelut.length}</strong><span>palvelualuetta yhdeltä kumppanilta</span></li>
+          <li><strong>Paikallinen</strong><span>{yritys.toimialue}</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PALVELUT -->
+  <section class="osio" id="palvelut">
+    <div class="sailio">
+      <div class="osion-otsikko">
+        <span class="ylaotsikko">Palvelut</span>
+        <h2>Kaikki kiinteistön palvelut yhdeltä tekijältä</h2>
+        <p>
+          Hoidamme kiinteistön sisältä ja ulkoa, talvella ja kesällä. Valitse yksittäinen palvelu tai kokonaisuus,
+          joka sopii juuri teidän kohteeseenne.
+        </p>
+      </div>
+      <div class="palveluruudukko">
+        {palvelut.map((p) => <PalveluKortti palvelu={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- KENELLE -->
+  <section class="osio osio--harmaa">
+    <div class="sailio">
+      <div class="osion-otsikko osion-otsikko--keski">
+        <span class="ylaotsikko">Asiakkaamme</span>
+        <h2>Palvelemme taloyhtiöitä, julkista sektoria ja yksityisiä</h2>
+      </div>
+      <div class="asiakkaat">
+        {
+          asiakasryhmat.map((a) => (
+            <article class="kortti asiakas">
+              <span class="asiakas__ikoni">
+                <Ikoni nimi={a.ikoni} koko={28} />
+              </span>
+              <h3>{a.otsikko}</h3>
+              <p>{a.teksti}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- KALUSTO -->
+  <section class="osio" id="kalusto">
+    <div class="sailio kalusto">
+      <div class="kalusto__kuva">
+        <Kuva
+          tiedosto={kalustoKuva.kuva}
+          alt={kalustoKuva.alt}
+          widths={[500, 800, 1100]}
+          sizes="(min-width: 900px) 45vw, 100vw"
+        />
+      </div>
+      <div class="kalusto__teksti">
+        <span class="ylaotsikko">Oma kalusto</span>
+        <h2>Tehokkaat koneet Lapin lumille</h2>
+        <p>
+          Omalla kalustolla pystymme reagoimaan nopeasti, kun lunta tulee, ja pihat aurataan ajallaan myös
+          suurimpina lumipäivinä. Kuormaajilla hoituvat niin auraukset kuin lumen siirrot ja kasaukset.
+        </p>
+        <ul class="kalusto__lista">
+          {
+            kalusto.map((k) => (
+              <li>
+                <span class="kalusto__maara">{k.maara}×</span>
+                <div>
+                  <strong>{k.nimi}</strong>
+                  <span>{k.kaytto}</span>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+        <a href="/palvelut/lumityot" class="nappi nappi--toissijainen">
+          Lumityöt <Ikoni nimi="nuoli" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÄIVYSTYS -->
+  <section class="osio osio--tumma" id="paivystys">
+    <div class="sailio">
+      <div class="osion-otsikko">
+        <span class="ylaotsikko">Päivystys 24/7</span>
+        <h2>Apu on puhelinsoiton päässä, myös yöllä</h2>
+        <p>
+          Vesivuoto, tukos, lämmityshäiriö tai ovi lukossa? Päivystyksemme palvelee taloyhtiöiden asukkaita
+          vuorokauden ympäri, myös viikonloppuisin ja pyhäpäivinä.
+        </p>
+      </div>
+      <OvienAvaus />
+    </div>
+  </section>
+
+  <!-- VUODENKIERTO -->
+  <section class="osio">
+    <div class="sailio">
+      <div class="osion-otsikko osion-otsikko--keski">
+        <span class="ylaotsikko">Läpi vuoden</span>
+        <h2>Yksi kumppani kaikkiin vuodenaikoihin</h2>
+        <p>Kiinteistön tarpeet vaihtelevat vuodenaikojen mukaan. Me hoidamme ne kaikki.</p>
+      </div>
+      <ol class="vuosi">
+        {
+          vuodenkierto.map((v, i) => (
+            <li class={`vuosi__kausi vuosi__kausi--${i}`}>
+              <span class="vuosi__nimi">{v.kausi}</span>
+              <span>{v.teksti}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <YhteysOsio />
+</Layout>
+
+<style>
+  /* HERO */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    min-height: min(88vh, 760px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    color: var(--harmaa-200);
+    overflow: hidden;
+    background: var(--hiili);
+  }
+  .hero :global(.hero__kuva) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 50%;
+    z-index: -2;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgb(18 21 20 / 0.92) 0%, rgb(18 21 20 / 0.72) 45%, rgb(18 21 20 / 0.15) 100%),
+      linear-gradient(0deg, rgb(18 21 20 / 0.9) 0%, rgb(18 21 20 / 0) 45%);
+  }
+  .hero__sisalto {
+    padding-block: clamp(4rem, 10vw, 7rem) clamp(2.5rem, 5vw, 4rem);
+    max-width: var(--leveys);
+  }
+  .hero h1 {
+    color: var(--valkoinen);
+    max-width: 15ch;
+  }
+  .hero .vihrea {
+    color: var(--vihrea-vaalea);
+  }
+  .hero__johdanto {
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    max-width: 38rem;
+    color: var(--harmaa-200);
+    margin-bottom: 2rem;
+  }
+  .hero__napit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+  .hero__faktat {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    background: rgb(18 21 20 / 0.55);
+    backdrop-filter: blur(6px);
+  }
+  .hero__faktat ul {
+    list-style: none;
+    margin: 0;
+    padding: 1.5rem 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem 2rem;
+  }
+  @media (min-width: 860px) {
+    .hero__faktat ul {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .hero__faktat li {
+    display: grid;
+    line-height: 1.3;
+  }
+  .hero__faktat strong {
+    font-family: var(--fontti-otsikko);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--valkoinen);
+  }
+  .hero__faktat span {
+    font-size: 0.9rem;
+    color: var(--harmaa-300);
+  }
+
+  /* PALVELUT */
+  .palveluruudukko {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  /* ASIAKKAAT */
+  .asiakkaat {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  }
+  .asiakas {
+    padding: 2rem;
+  }
+  .asiakas__ikoni {
+    display: inline-grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 14px;
+    background: var(--hiili);
+    color: var(--vihrea-vaalea);
+    margin-bottom: 1.25rem;
+  }
+  .asiakas p {
+    color: var(--harmaa-700);
+    margin: 0;
+  }
+
+  /* KALUSTO */
+  .kalusto {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .kalusto {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+    }
+  }
+  .kalusto__kuva {
+    position: relative;
+  }
+  .kalusto__kuva :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 4.4;
+    object-fit: cover;
+    border-radius: calc(var(--pyoristys) + 6px);
+    box-shadow: var(--varjo-iso);
+  }
+  .kalusto__kuva::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 1.5rem -1.5rem -1.5rem 1.5rem;
+    border-radius: calc(var(--pyoristys) + 6px);
+    background: var(--vihrea);
+    opacity: 0.18;
+  }
+  .kalusto__teksti > p {
+    font-size: 1.1rem;
+    color: var(--harmaa-700);
+  }
+  .kalusto__lista {
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 2rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .kalusto__lista li {
+    display: flex;
+    gap: 1.1rem;
+    align-items: center;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--pyoristys);
+    background: var(--lumi);
+    border: 1px solid var(--harmaa-100);
+  }
+  .kalusto__maara {
+    font-family: var(--fontti-otsikko);
+    font-weight: 800;
+    font-size: 1.9rem;
+    color: var(--vihrea-tumma);
+    line-height: 1;
+  }
+  .kalusto__lista div {
+    display: grid;
+    line-height: 1.4;
+  }
+  .kalusto__lista span:not(.kalusto__maara) {
+    color: var(--harmaa-700);
+    font-size: 0.95rem;
+  }
+
+  /* VUODENKIERTO */
+  .vuosi {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    border-radius: var(--pyoristys);
+    overflow: hidden;
+    box-shadow: var(--varjo);
+  }
+  .vuosi__kausi {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.75rem 1.5rem;
+    color: var(--harmaa-700);
+    border-top: 5px solid;
+  }
+  .vuosi__nimi {
+    font-family: var(--fontti-otsikko);
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--musta);
+  }
+  .vuosi__kausi--0 {
+    background: #eef3f7;
+    border-color: #8fb3cf;
+  }
+  .vuosi__kausi--1 {
+    background: #f1f7ec;
+    border-color: #a6d38b;
+  }
+  .vuosi__kausi--2 {
+    background: #e9f4e2;
+    border-color: var(--vihrea);
+  }
+  .vuosi__kausi--3 {
+    background: #f8f2e8;
+    border-color: #d8a35b;
+  }
+</style>

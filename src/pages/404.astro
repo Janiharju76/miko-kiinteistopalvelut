@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SivuOtsikko from '../components/SivuOtsikko.astro';
+---
+
+<Layout otsikko="Sivua ei löytynyt">
+  <SivuOtsikko
+    ylaotsikko="404"
+    otsikko="Sivua ei löytynyt"
+    johdanto="Etsimääsi sivua ei ole olemassa tai se on siirretty. Lumet on aurattu, mutta tämä polku päättyy tähän."
+  >
+    <div class="napit">
+      <a href="/" class="nappi nappi--ensisijainen">Etusivulle</a>
+      <a href="/palvelut" class="nappi nappi--vaalea">Palvelut</a>
+    </div>
+  </SivuOtsikko>
+</Layout>
+
+<style>
+  .napit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+</style>

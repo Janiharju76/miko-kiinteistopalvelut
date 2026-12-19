@@ -1,0 +1,64 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SivuOtsikko from '../components/SivuOtsikko.astro';
+import { yritys } from '../data/yritys';
+// TODO: tarkista seloste yrityksen kanssa ennen julkaisua.
+---
+
+<Layout otsikko="Tietosuojaseloste" kuvaus={`${yritys.nimi}: tietosuojaseloste.`}>
+  <SivuOtsikko otsikko="Tietosuojaseloste" murupolku={[{ teksti: 'Tietosuoja' }]} />
+  <section class="osio">
+    <div class="sailio teksti">
+      <h2>Rekisterinpitäjä</h2>
+      <p>
+        {yritys.nimi}{yritys.ytunnus && ` (Y-tunnus ${yritys.ytunnus})`}<br />
+        {yritys.osoite.katu}, {yritys.osoite.postinumero} {yritys.osoite.kaupunki}<br />
+        <a href={`mailto:${yritys.sahkoposti}`}>{yritys.sahkoposti}</a>
+      </p>
+
+      <h2>Mitä tietoja kerätään</h2>
+      <p>
+        Verkkosivujen yhteydenottolomakkeella keräämme ne tiedot, jotka itse annat: nimen, puhelinnumeron,
+        sähköpostiosoitteen, kohteen osoitteen ja viestin sisällön.
+      </p>
+
+      <h2>Käyttötarkoitus</h2>
+      <p>
+        Tietoja käytetään ainoastaan yhteydenottoon vastaamiseen, tarjouksen laatimiseen ja asiakassuhteen
+        hoitamiseen. Tietoja ei luovuteta eteenpäin markkinointitarkoituksiin.
+      </p>
+
+      <h2>Tietojen käsittely ja säilytys</h2>
+      <p>
+        Lomakkeen viestit välitetään sähköpostiimme lomakepalvelun (Web3Forms) kautta. Tietoja säilytetään vain niin
+        kauan kuin se on tarpeen yhteydenoton tai asiakassuhteen hoitamiseksi.
+      </p>
+
+      <h2>Evästeet</h2>
+      <p>
+        Sivusto ei käytä seuranta- tai markkinointievästeitä. Yhteystiedot-sivun kartta ladataan
+        OpenStreetMap-palvelusta.
+      </p>
+
+      <h2>Oikeutesi</h2>
+      <p>
+        Sinulla on oikeus tarkastaa itsestäsi tallennetut tiedot sekä pyytää niiden korjaamista tai poistamista.
+        Pyynnöt voi lähettää osoitteeseen <a href={`mailto:${yritys.sahkoposti}`}>{yritys.sahkoposti}</a>. Voit
+        myös tehdä valituksen tietosuojavaltuutetulle.
+      </p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .teksti {
+    max-width: 46rem;
+  }
+  .teksti h2 {
+    font-size: 1.35rem;
+    margin-top: 2.25rem;
+  }
+  .teksti h2:first-child {
+    margin-top: 0;
+  }
+</style>

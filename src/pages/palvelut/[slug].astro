@@ -1,0 +1,212 @@
+---
+/**
+ * Palvelun alasivu. Sivut luodaan automaattisesti src/data/palvelut.ts
+ * -tiedoston perusteella: tätä tiedostoa ei tarvitse muokata uutta
+ * palvelua lisätessä.
+ */
+import Layout from '../../layouts/Layout.astro';
+import SivuOtsikko from '../../components/SivuOtsikko.astro';
+import Kuva from '../../components/Kuva.astro';
+import Ikoni from '../../components/Ikoni.astro';
+import PalveluKortti from '../../components/PalveluKortti.astro';
+import YhteysOsio from '../../components/YhteysOsio.astro';
+import OvienAvaus from '../../components/OvienAvaus.astro';
+import { palvelut, type Palvelu } from '../../data/palvelut';
+import { yritys } from '../../data/yritys';
+
+export function getStaticPaths() {
+  return palvelut.map((palvelu) => ({ params: { slug: palvelu.slug }, props: { palvelu } }));
+}
+
+interface Props {
+  palvelu: Palvelu;
+}
+const { palvelu } = Astro.props;
+const muut = palvelut.filter((p) => p.slug !== palvelu.slug);
+const naytaOvienAvaus = palvelu.slug === 'kiinteistonhoito';
+---
+
+<Layout otsikko={palvelu.nimi} kuvaus={palvelu.lyhyt}>
+  <SivuOtsikko
+    ylaotsikko={palvelu.kausi ?? 'Palvelut'}
+    otsikko={palvelu.nimi}
+    johdanto={palvelu.lyhyt}
+    kuva={palvelu.kuva}
+    murupolku={[{ teksti: 'Palvelut', href: '/palvelut' }, { teksti: palvelu.nimi }]}
+  />
+
+  <section class="osio">
+    <div class="sailio sisalto">
+      <div class="sisalto__teksti">
+        <p class="sisalto__johdanto">{palvelu.johdanto}</p>
+
+        <h2>Palveluun sisältyy</h2>
+        <ul class="lista-tarkistus">
+          {palvelu.sisalto.map((s) => <li>{s}</li>)}
+        </ul>
+
+        {
+          palvelu.asiakkaat && (
+            <>
+              <h2>Kenelle</h2>
+              <ul class="tunnisteet">
+                {palvelu.asiakkaat.map((a) => (
+                  <li>{a}</li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+
+        <div class="sisalto__kuva">
+          <Kuva tiedosto={palvelu.kuva} alt={palvelu.kuvaAlt} widths={[500, 800, 1100]} sizes="(min-width: 960px) 60vw, 100vw" />
+        </div>
+      </div>
+
+      <aside class="sivupalkki">
+        <div class="sivupalkki__laatikko">
+          <Ikoni nimi={palvelu.ikoni} koko={32} class="sivupalkki__ikoni" />
+          <h2>Kysy tarjous</h2>
+          <p>Kerro kohteesta, niin teemme tarjouksen juuri teidän tarpeisiinne.</p>
+          <a href="#tarjouspyynto" class="nappi nappi--ensisijainen">Pyydä tarjous</a>
+          <hr />
+          <p class="sivupalkki__pieni">Tai soita:</p>
+          <a class="sivupalkki__puh" href={`tel:${yritys.puhelimet.toimisto.tel}`}>
+            <Ikoni nimi="puhelin" koko={18} /> {yritys.puhelimet.toimisto.numero}
+          </a>
+          <p class="sivupalkki__pieni">Kiireelliset asiat 24/7:</p>
+          <a class="sivupalkki__puh sivupalkki__puh--vihrea" href={`tel:${yritys.puhelimet.paivystys.tel}`}>
+            <Ikoni nimi="kello" koko={18} /> {yritys.puhelimet.paivystys.numero}
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {
+    naytaOvienAvaus && (
+      <section class="osio osio--tumma">
+        <div class="sailio">
+          <div class="osion-otsikko">
+            <span class="ylaotsikko">Päivystys</span>
+            <h2>Ovien avaukset</h2>
+          </div>
+          <OvienAvaus />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="osio osio--harmaa">
+    <div class="sailio">
+      <div class="osion-otsikko">
+        <span class="ylaotsikko">Muut palvelut</span>
+        <h2>Tutustu myös näihin</h2>
+      </div>
+      <div class="muut">
+        {muut.map((p) => <PalveluKortti palvelu={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <YhteysOsio otsikko={`Kysy lisää: ${palvelu.nimi.toLowerCase()}`} />
+</Layout>
+
+<style>
+  .sisalto {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 960px) {
+    .sisalto {
+      grid-template-columns: 1fr 340px;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+  .sisalto__johdanto {
+    font-size: 1.25rem;
+    line-height: 1.6;
+    color: var(--harmaa-900);
+    margin-bottom: 2.5rem;
+  }
+  .sisalto__teksti h2 {
+    font-size: 1.5rem;
+    margin-top: 2.5rem;
+  }
+  .tunnisteet {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tunnisteet li {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    background: var(--lumi);
+    border: 1px solid var(--harmaa-200);
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+  .sisalto__kuva {
+    margin-top: 3rem;
+  }
+  .sisalto__kuva :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: calc(var(--pyoristys) + 4px);
+  }
+  .sivupalkki {
+    position: sticky;
+    top: 7rem;
+  }
+  .sivupalkki__laatikko {
+    background: var(--hiili);
+    color: var(--harmaa-200);
+    border-radius: calc(var(--pyoristys) + 4px);
+    padding: 2rem;
+  }
+  .sivupalkki h2 {
+    color: var(--valkoinen);
+    font-size: 1.4rem;
+    margin-top: 1rem;
+  }
+  :global(.sivupalkki__ikoni) {
+    color: var(--vihrea-vaalea);
+  }
+  .sivupalkki hr {
+    border: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    margin: 1.75rem 0 1.25rem;
+  }
+  .sivupalkki__pieni {
+    font-size: 0.85rem;
+    color: var(--harmaa-300);
+    margin: 0.75rem 0 0.15rem;
+  }
+  .sivupalkki__puh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--fontti-otsikko);
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--valkoinen);
+    text-decoration: none;
+  }
+  .sivupalkki__puh--vihrea {
+    color: var(--vihrea-vaalea);
+  }
+  .sivupalkki__puh:hover {
+    text-decoration: underline;
+    color: var(--valkoinen);
+  }
+  .muut {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+</style>

@@ -1,0 +1,318 @@
+/* ==========================================================
+   MiKo Kiinteistöpalvelut – yleiset tyylit
+   Värit ja fontit on koottu muuttujiksi alle (:root),
+   joten ilmeen sävyjä voi säätää yhdestä paikasta.
+   ========================================================== */
+
+:root {
+  /* Brändivärit (logon musta, hopea ja vihreä) */
+  --musta: #121514;
+  --hiili: #1c211f;
+  --hiili-2: #262c29;
+  --harmaa-900: #2b302e;
+  --harmaa-700: #4a514e;
+  --harmaa-500: #6f7774;
+  --harmaa-300: #b9c0bd;
+  --harmaa-200: #d9dfdc;
+  --harmaa-100: #eef2f0;
+  --lumi: #f6f8f7;
+  --valkoinen: #ffffff;
+
+  --vihrea: #5cb233;        /* logon vihreä: painikkeet ja korostukset */
+  --vihrea-vaalea: #7fcb55;
+  --vihrea-tumma: #3b7a1c;  /* tekstilinkit vaalealla taustalla (riittävä kontrasti) */
+
+  --fontti-otsikko: 'Montserrat Variable', 'Segoe UI', system-ui, sans-serif;
+  --fontti-teksti: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+
+  --leveys: 1200px;
+  --pyoristys: 14px;
+  --pyoristys-pieni: 8px;
+  --varjo: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.08);
+  --varjo-iso: 0 2px 4px rgb(0 0 0 / 0.05), 0 20px 48px rgb(0 0 0 / 0.14);
+  --siirtyma: 180ms ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--fontti-teksti);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--harmaa-900);
+  background: var(--valkoinen);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--fontti-otsikko);
+  color: var(--musta);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.6em;
+  font-weight: 750;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.75rem);
+  font-weight: 800;
+}
+h2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+}
+h3 {
+  font-size: 1.3rem;
+}
+
+p {
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--vihrea-tumma);
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  color: var(--musta);
+}
+
+:focus-visible {
+  outline: 3px solid var(--vihrea);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+ul {
+  padding-left: 1.2em;
+}
+
+/* ---------- Apuluokat ---------- */
+
+.sailio {
+  width: min(100% - 2.5rem, var(--leveys));
+  margin-inline: auto;
+}
+
+.osio {
+  padding-block: clamp(4rem, 9vw, 7rem);
+}
+.osio--harmaa {
+  background: var(--lumi);
+}
+.osio--tumma {
+  background: var(--hiili);
+  color: var(--harmaa-200);
+}
+.osio--tumma h2,
+.osio--tumma h3 {
+  color: var(--valkoinen);
+}
+
+
+.ylaotsikko {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--fontti-otsikko);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vihrea-tumma);
+  margin-bottom: 1rem;
+}
+.ylaotsikko::before {
+  content: '';
+  width: 1.75rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--vihrea);
+}
+.osio--tumma .ylaotsikko,
+.hero .ylaotsikko {
+  color: var(--vihrea-vaalea);
+}
+
+.osion-otsikko {
+  max-width: 46rem;
+  margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+}
+.osion-otsikko p {
+  font-size: 1.15rem;
+  color: var(--harmaa-700);
+}
+.osio--tumma .osion-otsikko p {
+  color: var(--harmaa-300);
+}
+.osion-otsikko--keski {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ohita-linkki {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  background: var(--vihrea);
+  color: var(--musta);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--pyoristys-pieni);
+  font-weight: 700;
+}
+.ohita-linkki:focus {
+  top: 1rem;
+}
+
+/* ---------- Painikkeet ---------- */
+
+.nappi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-family: var(--fontti-otsikko);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--siirtyma), color var(--siirtyma), border-color var(--siirtyma),
+    transform var(--siirtyma), box-shadow var(--siirtyma);
+}
+.nappi svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+}
+.nappi:hover {
+  transform: translateY(-1px);
+}
+.nappi--ensisijainen {
+  background: var(--vihrea);
+  color: var(--musta);
+  box-shadow: 0 6px 18px rgb(92 178 51 / 0.35);
+}
+.nappi--ensisijainen:hover {
+  background: var(--vihrea-vaalea);
+  color: var(--musta);
+}
+.nappi--toissijainen {
+  border-color: currentColor;
+  color: var(--musta);
+  background: transparent;
+}
+.nappi--toissijainen:hover {
+  background: var(--musta);
+  border-color: var(--musta);
+  color: var(--valkoinen);
+}
+.nappi--vaalea {
+  border-color: rgb(255 255 255 / 0.55);
+  color: var(--valkoinen);
+  background: rgb(255 255 255 / 0.06);
+  backdrop-filter: blur(4px);
+}
+.nappi--vaalea:hover {
+  background: var(--valkoinen);
+  border-color: var(--valkoinen);
+  color: var(--musta);
+}
+
+/* ---------- Tarkistuslista ---------- */
+
+.lista-tarkistus {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+.lista-tarkistus li {
+  position: relative;
+  padding-left: 2.1rem;
+}
+.lista-tarkistus li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--vihrea)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23121514' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 0.85rem no-repeat;
+}
+
+/* ---------- Kortti ---------- */
+
+.kortti {
+  background: var(--valkoinen);
+  border-radius: var(--pyoristys);
+  box-shadow: var(--varjo);
+  border: 1px solid var(--harmaa-100);
+}
+
+/* ---------- Merkki ---------- */
+
+.merkki {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: var(--harmaa-100);
+  color: var(--harmaa-700);
+}

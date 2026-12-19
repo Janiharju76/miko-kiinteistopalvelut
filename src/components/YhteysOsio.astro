@@ -1,0 +1,146 @@
+---
+/** Yhteystiedot + lomake. Käytössä etusivulla ja yhteystiedot-sivulla. */
+import Ikoni from './Ikoni.astro';
+import Yhteydenottolomake from './Yhteydenottolomake.astro';
+import { yritys } from '../data/yritys';
+
+interface Props {
+  otsikko?: string;
+  johdanto?: string;
+  otsikkotaso?: 'h1' | 'h2';
+}
+const {
+  otsikko = 'Pyydä tarjous tai kysy lisää',
+  johdanto = 'Kerro kohteesta ja tarpeesta, niin teemme sinulle tarjouksen. Vastaamme mahdollisimman pian.',
+  otsikkotaso: Otsikko = 'h2',
+} = Astro.props;
+const { puhelimet, sahkoposti, osoite, yhteyshenkilot } = yritys;
+---
+
+<section class="osio osio--harmaa" id="tarjouspyynto">
+  <div class="sailio yhteys">
+    <div class="yhteys__tiedot">
+      <span class="ylaotsikko">Ota yhteyttä</span>
+      <Otsikko>{otsikko}</Otsikko>
+      <p class="yhteys__johdanto">{johdanto}</p>
+
+      <ul class="yhteys__lista">
+        <li class="yhteys__paivystys">
+          <Ikoni nimi="kello" />
+          <div>
+            <span>{puhelimet.paivystys.otsikko}</span>
+            <a href={`tel:${puhelimet.paivystys.tel}`}>{puhelimet.paivystys.numero}</a>
+          </div>
+        </li>
+        <li>
+          <Ikoni nimi="puhelin" />
+          <div>
+            <span>{puhelimet.toimisto.otsikko}</span>
+            <a href={`tel:${puhelimet.toimisto.tel}`}>{puhelimet.toimisto.numero}</a>
+          </div>
+        </li>
+        {
+          yhteyshenkilot.map((h) => (
+            <li>
+              <Ikoni nimi="kayttaja" />
+              <div>
+                <span>
+                  {h.rooli}: {h.nimi}
+                </span>
+                <a href={`tel:${h.tel}`}>{h.numero}</a>
+              </div>
+            </li>
+          ))
+        }
+        <li>
+          <Ikoni nimi="posti" />
+          <div>
+            <span>Sähköposti</span>
+            <a href={`mailto:${sahkoposti}`}>{sahkoposti}</a>
+          </div>
+        </li>
+        <li>
+          <Ikoni nimi="sijainti" />
+          <div>
+            <span>Toimisto</span>
+            <strong>{osoite.katu}, {osoite.postinumero} {osoite.kaupunki}</strong>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="yhteys__lomake kortti">
+      <Yhteydenottolomake />
+    </div>
+  </div>
+</section>
+
+<style>
+  .yhteys {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 960px) {
+    .yhteys {
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+  .yhteys__johdanto {
+    font-size: 1.1rem;
+    color: var(--harmaa-700);
+    margin-bottom: 2rem;
+  }
+  .yhteys__lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .yhteys__lista li {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .yhteys__lista :global(svg) {
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.65rem;
+    border-radius: 12px;
+    background: var(--valkoinen);
+    color: var(--vihrea-tumma);
+    box-shadow: var(--varjo);
+  }
+  .yhteys__lista div {
+    display: grid;
+    line-height: 1.35;
+  }
+  .yhteys__lista span {
+    font-size: 0.85rem;
+    color: var(--harmaa-500);
+  }
+  .yhteys__lista a,
+  .yhteys__lista strong {
+    font-weight: 700;
+    color: var(--musta);
+    text-decoration: none;
+    font-size: 1.05rem;
+  }
+  .yhteys__lista a:hover {
+    color: var(--vihrea-tumma);
+    text-decoration: underline;
+  }
+  .yhteys__paivystys :global(svg) {
+    background: var(--vihrea);
+    color: var(--musta);
+  }
+  .yhteys__paivystys a {
+    font-size: 1.35rem !important;
+  }
+  .yhteys__lomake {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+</style>

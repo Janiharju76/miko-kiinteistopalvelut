@@ -1,0 +1,166 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SivuOtsikko from '../components/SivuOtsikko.astro';
+import Kuva from '../components/Kuva.astro';
+import Ikoni from '../components/Ikoni.astro';
+import YhteysOsio from '../components/YhteysOsio.astro';
+import { yritys } from '../data/yritys';
+
+// TODO: täydennä yrityksen tarinaa (perustamisvuosi, henkilöstö, kokemus), kun tiedot saadaan.
+const arvot = [
+  {
+    ikoni: 'sijainti',
+    otsikko: 'Paikallinen',
+    teksti: 'Toimimme Kemijärvellä ja tunnemme alueen kiinteistöt, kelit ja ihmiset. Olemme nopeasti paikalla.',
+  },
+  {
+    ikoni: 'kello',
+    otsikko: 'Aina tavoitettavissa',
+    teksti: 'Päivystys vastaa vuorokauden ympäri. Kiireelliset asiat hoidetaan heti, eikä niitä siirretä huomiseen.',
+  },
+  {
+    ikoni: 'kone',
+    otsikko: 'Oma kalusto',
+    teksti: 'Kramer-kuormaajat ja oma välineistö takaavat, että työt tehdään ajallaan sovitun mukaisesti.',
+  },
+  {
+    ikoni: 'kilpi',
+    otsikko: 'Luotettava kumppani',
+    teksti: 'Teemme tiivistä yhteistyötä isännöinnin kanssa ja raportoimme tehdyistä töistä selkeästi.',
+  },
+] as const;
+---
+
+<Layout otsikko="Yritys" kuvaus={`${yritys.nimi} on kemijärveläinen kiinteistöpalveluyritys. ${yritys.kuvaus}`}>
+  <SivuOtsikko
+    ylaotsikko="Yritys"
+    otsikko="Kemijärveläistä kiinteistöpalvelua"
+    johdanto={yritys.kuvaus}
+    kuva="lappi-maisema.jpg"
+    murupolku={[{ teksti: 'Yritys' }]}
+  />
+
+  <section class="osio">
+    <div class="sailio esittely">
+      <div>
+        <span class="ylaotsikko">Meistä</span>
+        <h2>Pidämme kiinteistöt kunnossa, jotta sinun ei tarvitse</h2>
+        <p>
+          {yritys.nimi} on paikallinen kiinteistöpalveluyritys Kemijärveltä. Hoidamme taloyhtiöiden,
+          julkisen sektorin, yritysten ja yksityisten kiinteistöjä ympäri vuoden: talvella lumityöt, kesällä
+          piha-alueet ja koko vuoden siivoukset, kiinteistönhoidon sekä päivystyksen.
+        </p>
+        <p>
+          Lapin olosuhteet asettavat kiinteistönhoidolle omat vaatimuksensa. Pitkä talvi, runsas lumi ja kovat
+          pakkaset vaativat ennakointia, kunnollista kalustoa ja nopeaa reagointia. Niihin olemme varautuneet.
+        </p>
+        <div class="tyonjohto kortti">
+          <Ikoni nimi="kayttaja" koko={28} />
+          <div>
+            {
+              yritys.yhteyshenkilot.map((h) => (
+                <p>
+                  <strong>{h.nimi}</strong>
+                  <br />
+                  {h.rooli} · <a href={`tel:${h.tel}`}>{h.numero}</a>
+                </p>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+      <div class="esittely__kuva">
+        <Kuva tiedosto="siivous-moppaus.jpg" alt="Lattian moppaus" widths={[500, 800, 1100]} sizes="(min-width: 900px) 45vw, 100vw" />
+      </div>
+    </div>
+  </section>
+
+  <section class="osio osio--harmaa">
+    <div class="sailio">
+      <div class="osion-otsikko osion-otsikko--keski">
+        <span class="ylaotsikko">Miksi MiKo</span>
+        <h2>Toimintamme perusta</h2>
+      </div>
+      <div class="arvot">
+        {
+          arvot.map((a) => (
+            <div class="kortti arvo">
+              <span class="arvo__ikoni">
+                <Ikoni nimi={a.ikoni} koko={26} />
+              </span>
+              <h3>{a.otsikko}</h3>
+              <p>{a.teksti}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <YhteysOsio />
+</Layout>
+
+<style>
+  .esittely {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .esittely {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 5rem;
+    }
+  }
+  .esittely p {
+    font-size: 1.08rem;
+    color: var(--harmaa-700);
+  }
+  .esittely__kuva :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 4.6;
+    object-fit: cover;
+    border-radius: calc(var(--pyoristys) + 6px);
+    box-shadow: var(--varjo-iso);
+  }
+  .tyonjohto {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    margin-top: 2rem;
+  }
+  .tyonjohto :global(svg) {
+    color: var(--vihrea-tumma);
+    flex-shrink: 0;
+  }
+  .tyonjohto p {
+    margin: 0;
+    color: var(--harmaa-900);
+  }
+  .arvot {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .arvo {
+    padding: 2rem 1.75rem;
+  }
+  .arvo__ikoni {
+    display: inline-grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 12px;
+    background: var(--vihrea);
+    color: var(--musta);
+    margin-bottom: 1.1rem;
+  }
+  .arvo h3 {
+    font-size: 1.15rem;
+  }
+  .arvo p {
+    color: var(--harmaa-700);
+    margin: 0;
+  }
+</style>
